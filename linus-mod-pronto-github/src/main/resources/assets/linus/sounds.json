@@ -1,0 +1,5 @@
+{
+  "linus_step": { "sounds": [{ "name": "linus:linus_step", "stream": false }] },
+  "linus_whisper": { "sounds": [{ "name": "linus:linus_whisper", "stream": false }] },
+  "linus_laugh": { "sounds": [{ "name": "linus:linus_laugh", "stream": false }] }
+}
