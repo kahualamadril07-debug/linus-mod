@@ -12,30 +12,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Instalar Gradle 8.6
+        run: |
+          curl -fL https://services.gradle.org/distributions/gradle-8.6-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-8.6/bin" >> "$GITHUB_PATH"
+
       - name: Encontrar e compilar o mod
         shell: bash
         run: |
-          WRAPPER=$(find . -type f -name gradlew -print -quit)
+          BUILD_FILE=$(find . -type f -name build.gradle -print -quit)
 
-          if [ -z "$WRAPPER" ]; then
-            echo "ERRO: gradlew não encontrado!"
-            find . -maxdepth 3 -type f
+          if [ -z "$BUILD_FILE" ]; then
+            echo "ERRO: build.gradle não encontrado!"
             exit 1
           fi
 
-          PROJECT_DIR=$(dirname "$WRAPPER")
+          PROJECT_DIR=$(dirname "$BUILD_FILE")
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew build --no-daemon
+          gradle build --no-daemon
 
-      - name: Salvar JAR
+      - name: Salvar arquivo JAR
         uses: actions/upload-artifact@v4
         with:
           name: Linus-Mod
